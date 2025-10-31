@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/site.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="fragments/site_header :: siteHeader"></div>
+<div class="container mt-4">
+    <h3>สมัครสมาชิก</h3>
+    <form th:action="@{/register}" th:object="${user}" method="post">
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label for="firstName" class="form-label">ชื่อ (First name)</label>
+                <input type="text" th:field="*{firstName}" class="form-control" placeholder="First name" required>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="lastName" class="form-label">นามสกุล (Last name)</label>
+                <input type="text" th:field="*{lastName}" class="form-control" placeholder="Last name" required>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="email" class="form-label">อีเมล (Email)</label>
+                <input type="email" th:field="*{email}" class="form-control" placeholder="Email" required>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="password" class="form-label">รหัสผ่าน (Password)</label>
+                <input type="password" th:field="*{password}" class="form-control" placeholder="Password" required>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="phone" class="form-label">เบอร์โทรศัพท์ (Phone)</label>
+                <input type="text" th:field="*{phone}" class="form-control" placeholder="Phone">
+            </div>
+            <div class="col-md-6 mb-2">
+                <label for="birthDate" class="form-label">วันเกิด (Birthdate)</label>
+                <input type="date" th:field="*{birthDate}" class="form-control" placeholder="Birthdate">
+            </div>
+            <div class="col-12 mb-2">
+                <label for="shopType" class="form-label">ประเภทของร้านค้า</label>
+                <select th:field="*{shopType}" id="shopType" class="form-select" required>
+                    <option value="" th:if="${user.shopType}==null">-- เลือกประเภทร้านค้า --</option>
+                    <optgroup label="FD - ร้านอาหาร / เครื่องดื่ม">
+                        <option value="FD01">FD01 - ร้านอาหารทั่วไป</option>
+                        <option value="FD02">FD02 - ร้านกาแฟ / คาเฟ่</option>
+                        <option value="FD03">FD03 - ร้านชานม / เครื่องดื่มพิเศษ</option>
+                        <option value="FD04">FD04 - ร้านอาหารตามสั่ง / ฟาสต์ฟู้ด</option>
+                        <option value="FD05">FD05 - ร้านบุฟเฟต์ / ปิ้งย่าง / ชาบู</option>
+                    </optgroup>
+                    <optgroup label="CV - ค้าปลีก / Convenience">
+                        <option value="CV01">CV01 - มินิมาร์ท / ร้านสะดวกซื้อ</option>
+                        <option value="CV02">CV02 - ร้านขายของชำ</option>
+                        <option value="CV03">CV03 - ร้านขายของฝาก / ของที่ระลึก</option>
+                        <option value="CV04">CV04 - ร้านขายเครื่องเขียน / หนังสือ</option>
+                    </optgroup>
+                    <optgroup label="FS - แฟชั่น / ไลฟ์สไตล์">
+                        <option value="FS01">FS01 - ร้านเสื้อผ้า / รองเท้า / กระเป๋า</option>
+                        <option value="FS02">FS02 - ร้านเครื่องสำอาง / ความงาม</option>
+                        <option value="FS03">FS03 - ร้านเครื่องประดับ / นาฬิกา</option>
+                        <option value="FS04">FS04 - ร้านกีฬา / อุปกรณ์กีฬา</option>
+                    </optgroup>
+                    <optgroup label="SV - บริการ (Service)">
+                        <option value="SV01">SV01 - ร้านทำผม / เสริมสวย / สปา</option>
+                        <option value="SV02">SV02 - ร้านซักรีด / ซักอบรีด</option>
+                        <option value="SV03">SV03 - ฟิตเนส / สตูดิโอ</option>
+                        <option value="SV04">SV04 - คลินิกเสริมความงาม / ทันตกรรม</option>
+                    </optgroup>
+                    <optgroup label="FM - อาหารสด / ตลาด">
+                        <option value="FM01">FM01 - ร้านผลไม้</option>
+                        <option value="FM02">FM02 - ร้านผัก / อาหารสด</option>
+                        <option value="FM03">FM03 - ร้านเนื้อสัตว์ / ซีฟู้ด</option>
+                    </optgroup>
+                    <optgroup label="IT - ไอที">
+                        <option value="IT01">IT01 - ร้านคอมพิวเตอร์</option>
+                        <option value="IT02">IT02 - ร้านมือถือ</option>
+                        <option value="IT03">IT03 - อิเล็กทรอนิกส์</option>
+                    </optgroup>
+                </select>
+            </div>
+            <label class="form-label">ที่อยู่ (Address)</label>
+            <div class="col-12 mb-2">
+                <input type="text" th:field="*{address.street}" class="form-control" placeholder="ที่อยู่ (ถนน / ซอย)">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" th:field="*{address.subdistrict}" class="form-control" placeholder="ตำบล (Subdistrict)">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" th:field="*{address.district}" class="form-control" placeholder="อำเภอ / เขต (District)">
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="text" th:field="*{address.province}" class="form-control" placeholder="จังหวัด (Province)">
+            </div>
+            <div class="col-12 col-md-4 mb-2">
+                <input type="text" th:field="*{address.postalCode}" class="form-control" placeholder="รหัสไปรษณีย์ (Postal Code)">
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary">Register</button>
+            </div>
+        </div>
+    </form>
+    </div>
+    <div th:replace="fragments/site_footer :: siteFooter"></div>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/site.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="fragments/site_header :: siteHeader"></div>
+<div class="container mt-4">
+    <h3>Checkout</h3>
+    <div th:if="${currentUser != null}">
+        Logged in as: <strong th:text="${currentUser.email}"></strong>
+    </div>
+
+    <div th:if="${cart.items.size() == 0}">
+        <p>Your cart is empty. <a href="/products">Browse</a></p>
+    </div>
+
+    <div th:if="${cart.items.size() > 0}">
+        <div class="row">
+                <div class="col-md-6">
+                    <h5>Items</h5>
+                    <form id="checkoutForm" method="post" th:action="@{/checkout/confirm}">
+                        <ul class="list-group">
+                            <li class="list-group-item" th:each="it : ${cart.items}" th:object="${it}"
+                                th:attr="data-sale-price=${it.priceForPurchase},data-rent-price=${it.priceForRent},data-deposit=${it.deposit}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div><strong th:text="${it.name}"></strong></div>
+                                        <div>
+                                            ฿<span class="display-price" th:text="${it.unitPrice}"></span>
+                                            x
+                                            <span class="qty-display" th:text="${it.quantity}"></span>
+                                            <input type="number" min="1" class="form-control d-inline-block qty-input d-none" style="width:90px;" th:id="${'quantity_' + it.sku}" th:name="${'quantity_' + it.sku}" th:value="${it.quantity}" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-2">
+                                            <label th:for="${'rentbuy_' + it.sku}" class="form-label">Type</label>
+                                            <select class="form-select rent-buy-select" th:id="${'rentbuy_' + it.sku}" th:name="${'rentbuy_' + it.sku}">
+                                                <option value="BUY" th:selected="${!it.rental}">Buy</option>
+                                                <option value="RENT" th:selected="${it.rental}">Rent</option>
+                                            </select>
+                                        </div>
+                                        <div class="mt-1">
+                                            <select th:id="${'months_' + it.sku}" th:name="${'months_' + it.sku}" class="form-select months-select d-none">
+                                                <option value="1">1</option>
+                                                <option value="3">3</option>
+                                                <option value="6">6</option>
+                                                <option value="12">12</option>
+                                            </select>
+                                        </div>
+                                        <div class="mt-1">
+                                            <input th:id="${'start_' + it.sku}" th:name="${'start_' + it.sku}" type="date" class="form-control start-date d-none" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>Contact & Payment</h5>
+                    <!-- Address summary card (click to edit) -->
+                    <div class="card mb-2" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#shippingCollapse" aria-expanded="false" aria-controls="shippingCollapse">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div><strong id="summaryName" th:text="${currentUser != null ? currentUser.firstName + ' ' + currentUser.lastName : 'Recipient Name'}">Recipient Name</strong></div>
+                                    <div><span id="summaryPhone" th:text="${currentUser != null ? currentUser.phone : ''}"></span></div>
+                                    <div class="mt-1"><span id="summaryAddress" th:text="${currentUser != null && currentUser.address != null ? (currentUser.address.street + ' ' + currentUser.address.subdistrict + ' ' + currentUser.address.district + ' ' + currentUser.address.province + ' ' + currentUser.address.postalCode) : 'Click to edit address'}">Click to edit address</span></div>
+                                </div>
+                                <div>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#shippingCollapse">Edit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="collapse" id="shippingCollapse">
+                        <div class="card card-body mb-2">
+                            <div class="mb-2">
+                                <label>Recipient name</label>
+                                <input id="shippingName" name="shippingName" class="form-control" th:value="${currentUser != null ? currentUser.firstName + ' ' + currentUser.lastName : ''}" />
+                            </div>
+                            <div class="mb-2">
+                                <label>Phone</label>
+                                <input id="shippingPhone" name="shippingPhone" class="form-control" th:value="${currentUser != null ? currentUser.phone : ''}" />
+                            </div>
+                            <div class="mb-2">
+                                <label>Street</label>
+                                <input id="shippingStreet" name="shippingStreet" class="form-control" th:value="${currentUser != null && currentUser.address != null ? currentUser.address.street : ''}" />
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <label>Subdistrict</label>
+                                    <input id="shippingSubdistrict" name="shippingSubdistrict" class="form-control" th:value="${currentUser != null && currentUser.address != null ? currentUser.address.subdistrict : ''}" />
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label>District</label>
+                                    <input id="shippingDistrict" name="shippingDistrict" class="form-control" th:value="${currentUser != null && currentUser.address != null ? currentUser.address.district : ''}" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <label>Province</label>
+                                    <input id="shippingProvince" name="shippingProvince" class="form-control" th:value="${currentUser != null && currentUser.address != null ? currentUser.address.province : ''}" />
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label>Postal code</label>
+                                    <input id="shippingPostalCode" name="shippingPostalCode" class="form-control" th:value="${currentUser != null && currentUser.address != null ? currentUser.address.postalCode : ''}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="mt-3">Payment & Summary</h5>
+                    <div class="mb-2">
+                        <label>Promo code</label>
+                        <input id="promoCode" name="promoCode" class="form-control" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Payment method</label>
+                        <select id="paymentMethod" name="paymentMethod" class="form-select">
+                            <option value="CASH">Cash</option>
+                            <option value="TRANSFER">Bank Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="card p-2">
+                        <p>Subtotal: ฿<span id="subTotal">0.00</span></p>
+                        <p>Rental Discount: -฿<span id="rentalDiscount">0.00</span></p>
+                        <p>Promo Discount: -฿<span id="promoDiscount">0.00</span></p>
+                        <p>Tax: ฿<span id="tax">0.00</span></p>
+                        <p>Deposit: ฿<span id="deposit">0.00</span></p>
+                        <h5>Total: ฿<span id="total">0.00</span></h5>
+                    </div>
+
+                    <div class="mt-2">
+                        <button type="button" id="proceedBtn" class="btn btn-success">Proceed & Review</button>
+                    </div>
+                    </form>
+                </div>
+            </div>
+    </div>
+</div>
+
+<script>
+    // compute totals client-side and request promo percent from server
+    let promoPercent = 0;
+
+    async function lookupPromo(code) {
+        if (!code) { promoPercent = 0; updateTotals(); return; }
+        try {
+            const r = await fetch('/api/promo?code=' + encodeURIComponent(code));
+            const j = await r.json();
+            promoPercent = parseFloat(j.discountPercent) || 0;
+        } catch(e) { promoPercent = 0; }
+        updateTotals();
+    }
+
+    function updateTotals() {
+        let subTotal = 0;
+        let rentalDiscount = 0;
+        let deposit = 0;
+
+        document.querySelectorAll('.list-group-item').forEach(function(li){
+            // read data attributes populated by Thymeleaf
+            const salePrice = parseFloat(li.getAttribute('data-sale-price')) || 0;
+            const rentPrice = parseFloat(li.getAttribute('data-rent-price')) || 0;
+            const depositPerUnit = parseFloat(li.getAttribute('data-deposit')) || 0;
+            // determine quantity: prefer visible qty-input (for purchases), otherwise read displayed qty
+            let qty = 1;
+            try {
+                const qtyInput = li.querySelector('.qty-input');
+                if (qtyInput && !qtyInput.classList.contains('d-none')) {
+                    qty = parseInt(qtyInput.value) || 1;
+                } else {
+                    const qd = li.querySelector('.qty-display');
+                    qty = parseInt(qd ? qd.innerText : '1') || 1;
+                }
+            } catch(e) { qty = 1; }
+
+            const rentBuySelect = li.querySelector('.rent-buy-select');
+            const isRental = rentBuySelect ? (rentBuySelect.value === 'RENT') : false;
+            const monthsEl = li.querySelector('.months-select');
+            const months = monthsEl ? parseInt(monthsEl.value) || 1 : 1;
+
+            // compute line subtotal: purchase uses salePrice * qty, rental uses rentPrice * qty * months
+            let lineSubtotal = 0;
+            if (isRental) {
+                // rental: rentPrice is per month per unit
+                lineSubtotal = rentPrice * qty * months;
+                // update the displayed price to show rent price (per month)
+                const dp = li.querySelector('.display-price'); if (dp) dp.innerText = rentPrice.toFixed(2);
+                // rental discounts by duration
+                let pct = 0;
+                if (months === 3) pct = 0.03;
+                else if (months === 6) pct = 0.05;
+                else if (months === 12) pct = 0.10;
+                rentalDiscount += lineSubtotal * pct;
+                deposit += depositPerUnit * qty;
+            } else {
+                // purchase: salePrice per unit
+                lineSubtotal = salePrice * qty;
+                const dp = li.querySelector('.display-price'); if (dp) dp.innerText = salePrice.toFixed(2);
+            }
+
+            // set a per-line total display if present
+            const lineTotalEl = li.querySelector('.line-total');
+            if (lineTotalEl) lineTotalEl.innerText = lineSubtotal.toFixed(2);
+
+            subTotal += lineSubtotal;
+        });
+
+        const promoDiscount = subTotal * (promoPercent || 0);
+        const taxable = subTotal - rentalDiscount - promoDiscount;
+        const tax = taxable * 0.07;
+        const total = taxable + tax + deposit;
+
+        document.getElementById('subTotal').innerText = subTotal.toFixed(2);
+        document.getElementById('rentalDiscount').innerText = rentalDiscount.toFixed(2);
+        document.getElementById('promoDiscount').innerText = promoDiscount.toFixed(2);
+        document.getElementById('tax').innerText = tax.toFixed(2);
+        document.getElementById('deposit').innerText = deposit.toFixed(2);
+        document.getElementById('total').innerText = total.toFixed(2);
+    }
+
+    // wire up controls
+    document.querySelectorAll('.rent-buy-select').forEach(function(sel){
+        sel.addEventListener('change', function(){
+            const sku = sel.id.replace('rentbuy_','');
+            const months = document.getElementById('months_' + sku);
+            const start = document.getElementById('start_' + sku);
+            const qtyInput = document.getElementById('quantity_' + sku);
+            const li = sel.closest('.list-group-item');
+            const qtyDisplay = li ? li.querySelector('.qty-display') : null;
+            const isRental = sel.value === 'RENT';
+            if (isRental) {
+                if (months) months.classList.remove('d-none');
+                if (start) start.classList.remove('d-none');
+                if (qtyInput) qtyInput.classList.add('d-none');
+                if (qtyDisplay) qtyDisplay.classList.remove('d-none');
+            } else {
+                if (months) months.classList.add('d-none');
+                if (start) start.classList.add('d-none');
+                if (qtyInput) qtyInput.classList.remove('d-none');
+                if (qtyDisplay) qtyDisplay.classList.add('d-none');
+            }
+            updateTotals();
+        });
+    });
+
+    // initialize visibility for existing items on page load
+    document.querySelectorAll('.rent-buy-select').forEach(function(sel){
+        const sku = sel.id.replace('rentbuy_','');
+        const months = document.getElementById('months_' + sku);
+        const start = document.getElementById('start_' + sku);
+        const qtyInput = document.getElementById('quantity_' + sku);
+        const li = sel.closest('.list-group-item');
+        const qtyDisplay = li ? li.querySelector('.qty-display') : null;
+        const isRental = sel.value === 'RENT';
+        if (isRental) {
+            if (months) months.classList.remove('d-none');
+            if (start) start.classList.remove('d-none');
+            if (qtyInput) qtyInput.classList.add('d-none');
+            if (qtyDisplay) qtyDisplay.classList.remove('d-none');
+        } else {
+            if (months) months.classList.add('d-none');
+            if (start) start.classList.add('d-none');
+            if (qtyInput) qtyInput.classList.remove('d-none');
+            if (qtyDisplay) qtyDisplay.classList.add('d-none');
+        }
+    });
+
+    document.querySelectorAll('.months-select, .start-date').forEach(function(el){ el.addEventListener('change', updateTotals); });
+    document.getElementById('promoCode').addEventListener('input', function(){ setTimeout(()=>lookupPromo(this.value), 300); });
+    document.getElementById('paymentMethod').addEventListener('change', updateTotals);
+
+    // proceed -> open review modal
+    document.getElementById('proceedBtn').addEventListener('click', function(){
+        updateTotals();
+        showReviewModal();
+    });
+
+    // initial
+    updateTotals();
+
+    function showReviewModal(){
+        // populate modal content
+        const modal = document.getElementById('reviewModal');
+        // items list
+        const itemsContainer = modal.querySelector('.modal-body .items-list');
+        itemsContainer.innerHTML = '';
+        document.querySelectorAll('.list-group-item').forEach(function(li){
+            const title = li.querySelector('strong').innerText;
+            // determine qty similar to updateTotals
+            let qty = '1';
+            try {
+                const qtyInput = li.querySelector('.qty-input');
+                if (qtyInput && !qtyInput.classList.contains('d-none')) qty = qtyInput.value || '1';
+                else {
+                    const qd = li.querySelector('.qty-display');
+                    qty = qd ? qd.innerText : '1';
+                }
+            } catch(e) { qty = '1'; }
+            const price = li.querySelector('.display-price').innerText || '0.00';
+            const rentBuySelect = li.querySelector('.rent-buy-select');
+            const isRental = rentBuySelect ? (rentBuySelect.value === 'RENT') : false;
+            const monthsEl = li.querySelector('.months-select');
+            const months = monthsEl ? monthsEl.value : '';
+            const line = document.createElement('div');
+            line.innerText = title + ' - ฿' + price + ' x ' + qty + (isRental ? (' (Rent, ' + months + ' months)') : ' (Buy)');
+            itemsContainer.appendChild(line);
+        });
+
+        // totals
+        modal.querySelector('.modal-subtotal').innerText = document.getElementById('subTotal').innerText;
+        modal.querySelector('.modal-rental-discount').innerText = document.getElementById('rentalDiscount').innerText;
+        modal.querySelector('.modal-promo-discount').innerText = document.getElementById('promoDiscount').innerText;
+        modal.querySelector('.modal-tax').innerText = document.getElementById('tax').innerText;
+        modal.querySelector('.modal-deposit').innerText = document.getElementById('deposit').innerText;
+        modal.querySelector('.modal-total').innerText = document.getElementById('total').innerText;
+
+        // shipping info
+        modal.querySelector('.modal-shipping-name').innerText = document.getElementById('shippingName').value || '';
+        modal.querySelector('.modal-shipping-phone').innerText = document.getElementById('shippingPhone').value || '';
+        modal.querySelector('.modal-shipping-address').innerText = (document.getElementById('shippingStreet').value || '') + ' ' + (document.getElementById('shippingSubdistrict').value || '') + ' ' + (document.getElementById('shippingDistrict').value || '') + ' ' + (document.getElementById('shippingProvince').value || '') + ' ' + (document.getElementById('shippingPostalCode').value || '');
+
+        // show modal (bootstrap 5)
+        var bsModal = new bootstrap.Modal(modal);
+        // show bank QR if payment method is Bank Transfer
+        try {
+            const pm = document.getElementById('paymentMethod');
+            const qrBlock = document.getElementById('bankQrBlock');
+            if (pm && qrBlock) {
+                if (pm.value === 'TRANSFER') qrBlock.classList.remove('d-none');
+                else qrBlock.classList.add('d-none');
+            }
+        } catch(e) { /* ignore */ }
+
+        bsModal.show();
+    }
+
+    // keep address summary updated when fields change
+    function updateAddressSummary() {
+        const name = document.getElementById('shippingName') ? document.getElementById('shippingName').value : '';
+        const phone = document.getElementById('shippingPhone') ? document.getElementById('shippingPhone').value : '';
+        const street = document.getElementById('shippingStreet') ? document.getElementById('shippingStreet').value : '';
+        const subdistrict = document.getElementById('shippingSubdistrict') ? document.getElementById('shippingSubdistrict').value : '';
+        const district = document.getElementById('shippingDistrict') ? document.getElementById('shippingDistrict').value : '';
+        const province = document.getElementById('shippingProvince') ? document.getElementById('shippingProvince').value : '';
+        const postal = document.getElementById('shippingPostalCode') ? document.getElementById('shippingPostalCode').value : '';
+        const summaryName = document.getElementById('summaryName');
+        const summaryPhone = document.getElementById('summaryPhone');
+        const summaryAddress = document.getElementById('summaryAddress');
+        if (summaryName) summaryName.innerText = name || summaryName.innerText;
+        if (summaryPhone) summaryPhone.innerText = phone || summaryPhone.innerText;
+        if (summaryAddress) summaryAddress.innerText = (street + ' ' + subdistrict + ' ' + district + ' ' + province + ' ' + postal).trim() || summaryAddress.innerText;
+    }
+
+    ['shippingName','shippingPhone','shippingStreet','shippingSubdistrict','shippingDistrict','shippingProvince','shippingPostalCode'].forEach(function(id){
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateAddressSummary);
+    });
+</script>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviewModalLabel">Review Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Items</h6>
+                <div class="items-list mb-3"></div>
+                <h6>Shipping / Contact</h6>
+                <p><strong class="modal-shipping-name"></strong> - <span class="modal-shipping-phone"></span></p>
+                <p class="modal-shipping-address"></p>
+
+                <h6>Summary</h6>
+                <p>Subtotal: ฿<span class="modal-subtotal">0.00</span></p>
+                <p>Rental Discount: -฿<span class="modal-rental-discount">0.00</span></p>
+                <p>Promo Discount: -฿<span class="modal-promo-discount">0.00</span></p>
+                <p>Tax: ฿<span class="modal-tax">0.00</span></p>
+                <p>Deposit: ฿<span class="modal-deposit">0.00</span></p>
+                <h5>Total: ฿<span class="modal-total">0.00</span></h5>
+                
+                <!-- Bank transfer QR block (shown only when Payment Method = Bank Transfer) -->
+                <div id="bankQrBlock" class="mt-3 d-none text-center">
+                    <p class="mb-1"><strong>Bank Transfer / PromptPay</strong></p>
+                    <p class="small text-muted">Scan this QR code to pay (use your banking app)</p>
+                    <img src="/images/qr.jpg" alt="Bank transfer QR" style="max-width:220px; width:100%; height:auto;" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+                <button type="button" id="confirmSubmit" class="btn btn-primary">Confirm & Place Order</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+        // wire modal confirm to submit the form
+        document.addEventListener('DOMContentLoaded', function(){
+                const confirmBtn = document.getElementById('confirmSubmit');
+                if (confirmBtn) {
+                        confirmBtn.addEventListener('click', function(){
+                                // submit the checkout form
+                                document.getElementById('checkoutForm').submit();
+                        });
+                }
+        });
+</script>
+
+<div th:replace="fragments/site_footer :: siteFooter"></div>
+
+</body>
+</html>

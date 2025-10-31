@@ -1,0 +1,22 @@
+/* Small site-wide styles to improve spacing and visual hierarchy */
+:root{
+    --brand-color:#0d6efd;
+}
+body{
+    background: #f8fafc;
+    color: #222;
+}
+.navbar-brand{ font-size:1.25rem; color:var(--brand-color) !important; }
+.card{ box-shadow: 0 6px 16px rgba(19,19,24,0.06); border:0; }
+.container{ max-width:1100px; }
+.btn-primary{ background:var(--brand-color); border-color:var(--brand-color); }
+.btn-primary:hover{ filter:brightness(0.95); }
+footer{ font-size:0.9rem; }
+.product-card-title{ font-size:1.05rem; font-weight:600; }
+.muted-small{ color:#6c757d; font-size:0.9rem; }
+
+/* small responsive tweaks */
+@media (max-width:768px){
+    .navbar .form-control{ width:150px; }
+    .container{ padding-left:12px; padding-right:12px; }
+}

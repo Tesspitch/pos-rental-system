@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Confirmation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4">
+    <h3>Order Confirmation</h3>
+    <div th:if="${order == null}">Order not found</div>
+    <div th:if="${order != null}">
+        <p>Order #: <span th:text="${order.id}"></span></p>
+        <p>Status: <span th:text="${order.status}"></span></p>
+        <p>Total: ฿<span th:text="${order.total}"></span></p>
+        <a th:href="@{'/order/' + ${order.id} + '/contract'}" class="btn btn-primary">View Contract</a>
+        <a th:href="@{'/order/' + ${order.id} + '/receipt'}" class="btn btn-secondary">View Receipt</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>POS Rental - Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/site.css}" rel="stylesheet">
+    <style> .card { min-height: 200px; } </style>
+</head>
+<body>
+<div th:replace="fragments/site_header :: siteHeader"></div>
+
+<div class="container mt-4">
+    <h3>Recommended Products</h3>
+    <div class="row">
+        <div class="col-md-3" th:each="p : ${products}">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${p.name}">Product Name</h5>
+                    <p class="card-text">SKU: <span th:text="${p.sku}"></span></p>
+                    <p class="card-text text-success">Rent: ฿<span th:text="${p.priceForRent}"></span></p>
+                    <p class="card-text">Purchase: ฿<span th:text="${p.priceForPurchase}"></span></p>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

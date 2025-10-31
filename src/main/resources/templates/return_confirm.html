@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirm Return</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="fragments/site_header :: siteHeader"></div>
+<div class="container mt-4">
+    <h3>Confirm Return</h3>
+    <p>Please confirm you want to return all rented items in order <strong th:text="${order.id}"></strong>.</p>
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5>Items</h5>
+            <ul>
+                <li th:each="it : ${order.items}">
+                    <span th:text="${it.product.name}"></span> - Qty: <span th:text="${it.quantity}"></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <form th:action="@{/me/orders/{id}/return/confirm(id=${order.id})}" method="post">
+        <div class="mb-3">
+            <label class="form-label">Notes (optional)</label>
+            <textarea name="notes" class="form-control" rows="3"></textarea>
+        </div>
+        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <div class="d-flex gap-2">
+            <button class="btn btn-danger" type="submit">Confirm Return</button>
+            <a th:href="@{/me/orders}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

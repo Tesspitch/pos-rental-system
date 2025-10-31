@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="siteFooter">
+    <footer class="bg-light mt-5 py-4 border-top">
+        <div class="container text-center small text-muted">
+            &copy; <span th:text="${T(java.time.Year).now().value}">2025</span> POS Rental — All rights reserved.
+        </div>
+    </footer>
+</div>
+</body>
+</html>

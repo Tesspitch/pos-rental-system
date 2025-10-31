@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Rental Contract</title>
+  <style>
+    body { font-family: DejaVu Sans, Tahoma, "Noto Sans Thai", sans-serif; font-size: 12px; color: #000; }
+    .container { width: 780px; margin: 0 auto; }
+    .header { display: table; width: 100%; margin-bottom: 12px; }
+    .left, .right { display: table-cell; vertical-align: top; width: 50%; }
+    .right { text-align: right; }
+    h1 { margin: 0 0 8px 0; font-size: 18px; }
+    h3 { margin: 0 0 6px 0; font-size: 14px; }
+    .muted { color: #555; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #000; padding: 6px; }
+    th { background: #f1f1f1; }
+    .text-end { text-align: right; }
+    .mt8 { margin-top: 8px; }
+    .mt12 { margin-top: 12px; }
+    .totals td { border: 0; padding: 4px 6px; }
+    .totals .label { text-align: right; }
+    .totals .amount { text-align: right; width: 140px; }
+    .grand { font-weight: bold; border-top: 1px solid #000; padding-top: 6px; }
+    .box { border:1px solid #000; padding:8px; }
+    .sig { margin-top: 40px; display: table; width: 100%; }
+    .sig .col { display: table-cell; width: 50%; text-align: center; }
+    .sig .line { margin-top: 40px; border-top: 1px solid #000; width: 80%; margin-left:auto; margin-right:auto; }
+  </style>
+</head>
+<body>
+<div class="container" th:if="${order != null}">
+  <h1>สัญญาเช่าอุปกรณ์ / Rental Contract</h1>
+
+  <div class="header">
+    <div class="left">
+      <h3 th:text="${order.customer != null ?
+                     (order.customer.firstName + ' ' + order.customer.lastName) : 'Guest'}">Customer Name</h3>
+      <div class="muted" th:text="${order.customer != null ? order.customer.email : ''}">email@example.com</div>
+    </div>
+    <div class="right">
+      <div>วันที่ออกเอกสาร: <span th:text="${issuedDate}">31/10/2025 18:00</span></div>
+      <div th:text="${store.name}">Store Name</div>
+      <div th:text="${store.line1}">Store Address 1</div>
+      <div th:text="${store.line2}">Store Address 2</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div>เลขที่คำสั่งซื้อ / Order #<span th:text="${order.id}">0</span></div>
+    <div>รูปแบบสัญญา: <span th:text="${order.isRental ? 'เช่า (Rental)' : 'ซื้อขาด (Purchase)'}">Rental</span></div>
+    <div th:if="${order.isRental}">
+      ระยะเวลาเช่า: <span th:text="${order.rentalMonths}">1</span> เดือน
+      <span th:if="${order.rentStart != null}"> | เริ่ม: <span th:text="${#temporals.format(order.rentStart,'dd/MM/yyyy')}">--</span></span>
+      <span th:if="${order.rentEnd != null}"> | สิ้นสุด: <span th:text="${#temporals.format(order.rentEnd,'dd/MM/yyyy')}">--</span></span>
+    </div>
+  </div>
+
+  <table class="mt12">
+    <thead>
+      <tr>
+        <th>รายการที่สั่งซื้อ / เช่า</th>
+        <th class="text-end">จำนวน</th>
+        <th class="text-end" th:text="${order.isRental ? 'ราคา/เดือน (฿)' : 'ราคา/หน่วย (฿)'}">ราคา</th>
+        <th class="text-end">เดือนเช่า</th>
+        <th class="text-end">ยอดรวม (฿)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="it : ${order.items}">
+        <td th:text="${it.product != null ? it.product.name : (it.name != null ? it.name : 'Item')}">Item name</td>
+        <td class="text-end" th:text="${it.quantity}">1</td>
+        <td class="text-end"
+            th:text="${#numbers.formatDecimal(it.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+        <td class="text-end"
+            th:text="${it.rental ? it.rentalMonths : 0}">0</td>
+        <td class="text-end"
+            th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="totals mt12">
+    <tbody>
+      <tr>
+        <td class="label">Subtotal</td>
+        <td class="amount" th:text="${#numbers.formatDecimal(order.subTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+      <tr>
+        <td class="label">Promotion</td>
+        <td class="amount" th:text="${#numbers.formatDecimal(order.promotionAmount != null ? order.promotionAmount : 0, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+      <tr>
+        <td class="label">Discount</td>
+        <td class="amount" th:text="${#numbers.formatDecimal(order.discount != null ? order.discount : 0, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+      <tr>
+        <td class="label">VAT</td>
+        <td class="amount" th:text="${#numbers.formatDecimal(order.vat != null ? order.vat : 0, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+      <tr th:if="${order.deposit != null && order.deposit > 0}">
+        <td class="label">Deposit</td>
+        <td class="amount" th:text="${#numbers.formatDecimal(order.deposit, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+      <tr class="grand">
+        <td class="label">Grand Total</td>
+        <td class="amount" th:text="${#numbers.formatDecimal(order.total, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="mt12">
+    <strong>ข้อตกลงสัญญาเช่าโดยสังเขป</strong>
+    <ol>
+      <li>ผู้เช่าต้องดูแลรักษาอุปกรณ์ในสภาพใช้งานปกติ และไม่ดัดแปลงแก้ไขโดยไม่ได้รับอนุญาต</li>
+      <li>กรณีอุปกรณ์เสียหาย ผู้เช่ารับผิดชอบค่าซ่อมตามจริงตามเงื่อนไขบริษัท</li>
+      <li>ครบกำหนดเช่า ให้ส่งคืนภายในกำหนด หากเกินกำหนดอาจมีค่าปรับตามอัตราที่ประกาศ</li>
+      <li>สัญญานี้มีผลเมื่อมีการชำระเงินและบริษัทอนุมัติคำสั่งซื้อ</li>
+    </ol>
+  </div>
+
+  <div class="sig">
+    <div class="col">
+      ผู้เช่า (Customer)
+      <div class="line"></div>
+      <div class="muted" th:text="${order.customer != null ?
+                     (order.customer.firstName + ' ' + order.customer.lastName) : ' '}">ชื่อผู้เช่า</div>
+      <div class="muted" th:text="${order.customer != null ? order.customer.email : ''}">email</div>
+    </div>
+    <div class="col">
+      ผู้ให้เช่า (Company)
+      <div class="line"></div>
+      <div class="muted" th:text="${store.name}">Company</div>
+    </div>
+  </div>
+</div>
+
+<div class="container" th:if="${order == null}">
+  ไม่พบคำสั่งซื้อ (Order not found)
+</div>
+</body>
+</html>

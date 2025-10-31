@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Orders</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/site.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="fragments/site_header :: siteHeader"></div>
+<div class="container mt-4">
+    <h3>My Orders</h3>
+    <div th:if="${orders.size()} == 0">
+        <p>You have no orders yet. <a href="/">Back to shop</a></p>
+    </div>
+
+    <div th:if="${orders.size()} > 0">
+        <div th:each="o : ${orders}" class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Order #<span th:text="${o.id}"></span></h5>
+                        <div>Created: <span th:text="${o.createdAt}"></span></div>
+                        <div>Status: <span th:text="${o.status}"></span></div>
+                        <div th:with="rented=${o.items.?[rental].size()}, total=${o.items.size()}">
+                            <span th:if="${rented == 0}">Order Type: <strong>Purchase</strong></span>
+                            <span th:if="${rented == total}">Order Type: <strong>Rental</strong></span>
+                            <span th:if="${rented > 0 and rented < total}">Order Type: <strong>Mixed (Rent & Buy)</strong></span>
+                        </div>
+                    </div>
+                    <div>
+                        <strong>Total: ฿<span th:text="${o.total}"></span></strong>
+                    </div>
+                </div>
+
+                <hr/>
+                <h6>Items</h6>
+                <ul>
+                    <li th:each="it : ${o.items}">
+                        <span th:text="${it.product.name}"></span>
+                        - Qty: <span th:text="${it.quantity}"></span>
+                        - ฿<span th:text="${it.price}"></span>
+                        <span th:if="${it.rental}"> (Rental: <span th:text="${it.rentalMonths}"></span> months, ends <span th:text="${it.rentalEnd}"></span>)</span>
+                        <span th:if="${!it.rental}"> (Purchased)</span>
+                    </li>
+                </ul>
+
+                <div class="mt-2">
+                    <a th:href="@{/order/{id}/detail(id=${o.id})}" class="btn btn-outline-secondary btn-sm">View Details</a>
+                    <a th:href="@{/order/{id}/invoice.pdf(id=${o.id})}" class="btn btn-primary btn-sm ms-1">ใบเสร็จกำกับภาษี</a>
+                    <a th:href="@{/order/report(orderId=${o.id})}" class="btn btn-info btn-sm ms-1">Report Issue</a>
+                    <!-- If order is rental (all items rented) show return button only when a return hasn't already been requested -->
+                    <div th:with="rented=${o.items.?[rental].size()}, total=${o.items.size()}">
+                        <a th:if="${rented == total and total > 0 and !returnedOrders.contains(o.id)}" th:href="@{/me/orders/{id}/return(id=${o.id})}" class="btn btn-warning btn-sm ms-1">Return Items</a>
+                        <span th:if="${rented == total and total > 0 and returnedOrders.contains(o.id)}" class="badge bg-secondary ms-2">Return Requested</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="fragments/site_footer :: siteFooter"></div>
+</body>
+</html>
